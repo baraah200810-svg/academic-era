@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Academic Era ✨</title>
+  
+  <!-- PWA & iOS Support -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#EDE3F9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Academic Era" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+
+  <!-- Google Fonts: Tajawal & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Floating Background Floral & Bow Motifs -->
+  <div class="bg-decorations" aria-hidden="true">
+    <span class="deco-item d1">🪻</span>
+    <span class="deco-item d2">🎀</span>
+    <span class="deco-item d3">🤍</span>
+    <span class="deco-item d4">🌸</span>
+    <span class="deco-item d5">💜</span>
+  </div>
+
+  <!-- Celebration Canvas & Toast Overlay -->
+  <canvas id="celebration-canvas"></canvas>
+  <div id="celebration-toast" class="celebration-toast hidden" role="status" aria-live="polite">
+    <div class="toast-bow">🎀</div>
+    <p id="celebration-text" class="toast-text"></p>
+    <span id="celebration-points" class="toast-points">+10 نقاط 💜</span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-badge">
+        <svg class="bow-svg" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M29 24L14 40L21 37L24 42L31 26" fill="#E68BB2"/>
+          <path d="M35 24L50 40L43 37L40 42L33 26" fill="#E68BB2"/>
+          <path d="M32 22C24 10 8 8 6 20C4 32 22 30 32 22Z" fill="#F6A8C9" stroke="#E07A9F" stroke-width="2"/>
+          <path d="M32 22C40 10 56 8 58 20C60 32 42 30 32 22Z" fill="#F6A8C9" stroke="#E07A9F" stroke-width="2"/>
+          <rect x="27" y="16" width="10" height="12" rx="4" fill="#F8BBD0" stroke="#E07A9F" stroke-width="2"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="app-title">Academic Era</h1>
+        <p class="app-subtitle">مساحتكِ اللطيفة للإنجاز والتألق 🪻🤍</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="points-pill" title="مجموع نقاطك">
+        <span>👑</span>
+        <span id="header-points">0</span>
+      </div>
+      <button id="open-sound-settings" class="icon-btn" aria-label="إعدادات الصوت والاحتفال" title="إعدادات الصوت">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="app-main">
+    <!-- TAB 1: HOME / DASHBOARD -->
+    <section id="tab-home" class="tab-view active">
+      <!-- Greeting Card -->
+      <div class="card hero-card">
+        <div class="hero-top">
+          <div>
+            <span class="pill-tag">🪻 يوم جديد لإنجاز لطيف</span>
+            <h2 id="today-date-label" class="hero-date"></h2>
+          </div>
+          <div class="floral-emblem">🎀🌸</div>
+        </div>
+
+        <div class="progress-grid">
+          <!-- Daily Progress Ring -->
+          <div class="progress-box">
+            <div class="ring-wrapper">
+              <svg class="progress-ring" width="104" height="104">
+                <circle class="ring-bg" stroke-width="9" fill="transparent" r="42" cx="52" cy="52" />
+                <circle id="daily-ring-circle" class="ring-fill" stroke-width="9" stroke-linecap="round" fill="transparent" r="42" cx="52" cy="52" />
+              </svg>
+              <div class="ring-center">
+                <span id="daily-percent-text" class="ring-percent">0%</span>
+                <span class="ring-sub">اليوم</span>
+              </div>
+            </div>
+            <p id="daily-count-label" class="progress-caption">0 من 0 مهام</p>
+          </div>
+
+          <!-- Weekly Progress Ring -->
+          <div class="progress-box">
+            <div class="ring-wrapper">
+              <svg class="progress-ring" width="104" height="104">
+                <circle class="ring-bg" stroke-width="9" fill="transparent" r="42" cx="52" cy="52" />
+                <circle id="weekly-ring-circle" class="ring-fill weekly" stroke-width="9" stroke-linecap="round" fill="transparent" r="42" cx="52" cy="52" />
+              </svg>
+              <div class="ring-center">
+                <span id="weekly-percent-text" class="ring-percent">0%</span>
+                <span class="ring-sub">الأسبوع</span>
+              </div>
+            </div>
+            <p id="weekly-count-label" class="progress-caption">0 من 0 مهام</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Add Task -->
+      <div class="card">
+        <div class="section-header">
+          <h3>✨ إضافة مهمة سريعة لليوم</h3>
+        </div>
+        <form id="quick-task-form" class="inline-form">
+          <input type="text" id="quick-task-input" placeholder="اكتبي مهمة مذاكرة أو مراجعة..." required />
+          <input type="date" id="quick-task-date" aria-label="تاريخ المهمة" />
+          <button type="submit" class="btn btn-primary">إضافة 🎀</button>
+        </form>
+      </div>
+
+      <!-- Today's Study Schedule -->
+      <div class="card">
+        <div class="section-header">
+          <h3>📋 جدول مهام اليوم</h3>
+          <div class="filter-pills">
+            <button type="button" class="chip active" data-schedule-filter="today">اليوم</button>
+            <button type="button" class="chip" data-schedule-filter="upcoming">القادمة</button>
+            <button type="button" class="chip" data-schedule-filter="all">الكل</button>
+          </div>
+        </div>
+        <div id="tasks-list" class="item-list"></div>
+      </div>
+
+      <!-- Upcoming Exam Countdown Preview -->
+      <div class="card">
+        <div class="section-header">
+          <h3>🗓️ أقرب الاختبارات</h3>
+          <button type="button" class="link-btn" data-jump="tab-exams">عرض الكل ←</button>
+        </div>
+        <div id="home-exams-preview" class="item-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SUBJECTS & AUTO-DISTRIBUTOR -->
+    <section id="tab-subjects" class="tab-view">
+      <div class="card">
+        <div class="section-header">
+          <h3>📚 إضافة مادة دراسية</h3>
+          <span class="soft-badge">توزيع تلقائي ذكي ✨</span>
+        </div>
+        <form id="subject-form" class="stacked-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="subj-name">اسم المادة</label>
+              <input type="text" id="subj-name" placeholder="مثال: تفاضل وتكامل / أصول الفقه" required />
+            </div>
+            <div class="form-group">
+              <label for="subj-color">لون البطاقة</label>
+              <select id="subj-color">
+                <option value="#C8A8E9">بنفسجي باستيل 🪻</option>
+                <option value="#F4A8C8">وردي فيونكة 🎀</option>
+                <option value="#DFCBB8">بيج دافئ 🤍</option>
+                <option value="#B5C7F2">أزرق حالم 💙</option>
+                <option value="#B8DFD0">نعناعي هادئ 🌿</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row triple">
+            <div class="form-group">
+              <label for="subj-chapters">عدد الأبواب / الفصول</label>
+              <input type="number" id="subj-chapters" min="1" max="100" placeholder="مثال: 6" required />
+            </div>
+            <div class="form-group">
+              <label for="subj-pages">إجمالي الصفحات</label>
+              <input type="number" id="subj-pages" min="1" max="5000" placeholder="مثال: 180" required />
+            </div>
+            <div class="form-group">
+              <label for="subj-days">عدد الأيام المتاحة</label>
+              <input type="number" id="subj-days" min="1" max="365" placeholder="مثال: 10" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="subj-start">تاريخ البدء</label>
+              <input type="date" id="subj-start" required />
+            </div>
+            <div class="form-group checkbox-group">
+              <label class="custom-check-label">
+                <input type="checkbox" id="subj-auto-tasks" checked />
+                <span>توليد مهام يومية تلقائية في الجدول</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary full-width">حفظ المادة وتوزيع المذاكرة 🪻</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h3>🌸 موادي الدراسية وخطة التوزيع</h3>
+        </div>
+        <div id="subjects-list" class="item-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EXAMS & UNIVERSITY PROJECTS -->
+    <section id="tab-exams" class="tab-view">
+      <!-- Exams Section -->
+      <div class="card">
+        <div class="section-header">
+          <h3>📅 تقويم الاختبارات</h3>
+        </div>
+        <form id="exam-form" class="stacked-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="exam-subject">اسم المادة / الاختبار</label>
+              <input type="text" id="exam-subject" placeholder="مثال: اختبار منتصف الفصل" required />
+            </div>
+            <div class="form-group">
+              <label for="exam-type">النوع</label>
+              <select id="exam-type">
+                <option value="نصفي">اختبار نصفي</option>
+                <option value="نهائي">اختبار نهائي</option>
+                <option value="كويز">اختبار قصير (Quiz)</option>
+                <option value="عملي">اختبار عملي</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="exam-date">التاريخ</label>
+              <input type="date" id="exam-date" required />
+            </div>
+            <div class="form-group">
+              <label for="exam-time">الوقت (اختياري)</label>
+              <input type="time" id="exam-time" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary full-width">إضافة موعد اختبار 🎀</button>
+        </form>
+
+        <div id="exams-list" class="item-list mt-16"></div>
+      </div>
+
+      <!-- University Projects & Submissions Section -->
+      <div class="card">
+        <div class="section-header">
+          <h3>🎓 المشاريع والتسليمات الجامعية</h3>
+        </div>
+        <form id="project-form" class="stacked-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="proj-title">عنوان المشروع أو البحث</label>
+              <input type="text" id="proj-title" placeholder="مثال: بحث منهجي / مشروع التخرج" required />
+            </div>
+            <div class="form-group">
+              <label for="proj-course">المقرر التابع له</label>
+              <input type="text" id="proj-course" placeholder="اسم المادة" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="proj-deadline">موعد التسليم</label>
+              <input type="date" id="proj-deadline" required />
+            </div>
+            <div class="form-group">
+              <label for="proj-notes">ملاحظات أو متطلبات</label>
+              <input type="text" id="proj-notes" placeholder="مثال: تسليم PDF + عرض تقديمي" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary full-width">إضافة مشروع جامعي 🤍</button>
+        </form>
+
+        <div id="projects-list" class="item-list mt-16"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: POMODORO & REWARDS -->
+    <section id="tab-focus" class="tab-view">
+      <!-- Pomodoro Timer -->
+      <div class="card pomodoro-card">
+        <div class="section-header centered">
+          <h3>⏱️ مؤقت التركيز Pomodoro</h3>
+          <p class="muted-text">جلسات هادئة مع لمسة بنفسجية دافئة 🪻</p>
+        </div>
+
+        <div class="pomo-modes">
+          <button type="button" class="mode-btn active" data-minutes="25" data-mode="focus">مذاكرة 25 د</button>
+          <button type="button" class="mode-btn" data-minutes="50" data-mode="deep">تركيز عميق 50 د</button>
+          <button type="button" class="mode-btn" data-minutes="5" data-mode="short">استراحة قصيرة 5 د</button>
+          <button type="button" class="mode-btn" data-minutes="15" data-mode="long">استراحة طويلة 15 د</button>
+        </div>
+
+        <div class="pomo-display-wrapper">
+          <div class="pomo-bow">🎀</div>
+          <div id="pomo-timer-display" class="pomo-time">25:00</div>
+          <div id="pomo-status-label" class="pomo-status">مستعدة للبدء؟ ✨</div>
+        </div>
+
+        <div class="pomo-controls">
+          <button type="button" id="pomo-start-btn" class="btn btn-primary">ابدئي الجلسة 💜</button>
+          <button type="button" id="pomo-pause-btn" class="btn btn-secondary" disabled>إيقاف مؤقت</button>
+          <button type="button" id="pomo-reset-btn" class="btn btn-ghost">إعادة</button>
+        </div>
+
+        <div class="pomo-stats">
+          <span>🌸 الجلسات المكتملة اليوم: <strong id="pomo-sessions-count">0</strong></span>
+          <span>✨ +25 نقطة لكل جلسة مذاكرة</span>
+        </div>
+      </div>
+
+      <!-- Points & Rewards System -->
+      <div class="card">
+        <div class="section-header">
+          <h3>👑 نظام النقاط والمكافآت</h3>
+          <span class="points-highlight">رصيدكِ: <strong id="rewards-points-display">0</strong> نقطة</span>
+        </div>
+        <p class="muted-text mb-12">اجمعي النقاط بإنجاز مهامك ومشاريعك وجلسات البومودورو، ثم دلّلي نفسكِ بمكافآت من اختياركِ! 🎀🤍</p>
+
+        <form id="reward-form" class="inline-form mb-16">
+          <input type="text" id="reward-title" placeholder="أضيفي مكافأة لنفسك (مثال: كوب ماتشا / حلقة مسلسل)" required />
+          <input type="number" id="reward-cost" min="10" step="10" value="50" aria-label="تكلفة النقاط" required />
+          <button type="submit" class="btn btn-primary">إضافة 🎁</button>
+        </form>
+
+        <div id="rewards-list" class="item-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation Bar (iOS Safe-Area Friendly) -->
+  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+    <button type="button" class="nav-item active" data-target="tab-home">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">الرئيسية</span>
+    </button>
+    <button type="button" class="nav-item" data-target="tab-subjects">
+      <span class="nav-icon">📚</span>
+      <span class="nav-label">المواد</span>
+    </button>
+    <button type="button" class="nav-item" data-target="tab-exams">
+      <span class="nav-icon">🗓️</span>
+      <span class="nav-label">الاختبارات</span>
+    </button>
+    <button type="button" class="nav-item" data-target="tab-focus">
+      <span class="nav-icon">🎀</span>
+      <span class="nav-label">التركيز</span>
+    </button>
+  </nav>
+
+  <!-- Sound Settings Modal -->
+  <div id="sound-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sound-modal-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="sound-modal-title">🎵 إعدادات صوت الاحتفال</h3>
+        <button type="button" id="close-sound-modal" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="sound-preset-select">اختاري نغمة الاحتفال اللطيفة</label>
+          <select id="sound-preset-select">
+            <option value="sparkle">✨ بريق الفيونكة (Sparkle Chime)</option>
+            <option value="harp">🪻 أوتار اللافندر (Lavender Harp)</option>
+            <option value="musicbox">🎀 صندوق الموسيقى (Music Box)</option>
+            <option value="fanfare">👑 تتويج الملكة (Royal Pop)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="sound-volume-slider">مستوى الصوت: <span id="sound-volume-val">75%</span></label>
+          <input type="range" id="sound-volume-slider" min="0" max="100" value="75" />
+        </div>
+
+        <div class="form-row space-between">
+          <label class="custom-check-label">
+            <input type="checkbox" id="sound-mute-toggle" />
+            <span>كتم الصوت بالكامل 🔇</span>
+          </label>
+          <button type="button" id="test-celebration-btn" class="btn btn-secondary">تجربة الاحتفال 🎉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Item Modal -->
+  <div id="edit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="edit-modal-title">✏️ تعديل العنصر</h3>
+        <button type="button" id="close-edit-modal" class="icon-btn">✕</button>
+      </div>
+      <form id="edit-modal-form" class="modal-body stacked-form">
+        <input type="hidden" id="edit-item-type" />
+        <input type="hidden" id="edit-item-id" />
+        <div id="edit-modal-fields" class="stacked-form"></div>
+        <button type="submit" class="btn btn-primary full-width">حفظ التعديلات 💜</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
